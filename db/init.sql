@@ -1,0 +1,7 @@
+CREATE TABLE users(id serial primary key,email text unique not null,password text not null,role text not null default 'viewer',expires timestamptz not null default now()+interval '30 days');
+CREATE TABLE content(id serial primary key,title text not null,genre text not null,description text not null,asset text not null default 'demo.mp4',published boolean not null default true,premium boolean not null default true);
+CREATE TABLE sessions(id uuid primary key,user_id int references users,content_id int references content,device text not null,expires timestamptz not null);
+CREATE TABLE progress(user_id int references users,content_id int references content,seconds int check(seconds>=0),primary key(user_id,content_id));
+CREATE TABLE playlist(user_id int references users,content_id int references content,primary key(user_id,content_id));
+CREATE TABLE jobs(id serial primary key,asset text unique,status text not null default 'queued',result jsonb);
+INSERT INTO content(title,genre,description,premium) VALUES ('Beyond the Horizon','Adventure','A journey into the unknown.',false),('Neon City','Sci-Fi','A city that never sleeps.',true),('Wild Earth','Documentary','Explore the wonders of nature.',true),('The Last Signal','Thriller','One signal changes everything.',true),('Ocean Dreams','Documentary','Discover a world beneath the waves.',false),('Midnight Express','Drama','A journey through the night.',true);
